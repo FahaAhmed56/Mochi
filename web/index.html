@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Mochi · a pet that feels your mood</title>
+<style>
+  :root { --bg:#fff8f0; --card:#ffffff; --ink:#3d3044; --muted:#9a8fa0; --line:#f1e4d8;
+          --happy:#ffb703; --sad:#8ecae6; --angry:#ff6b6b; --calm:#a7c957; --body:#ffd6e0; }
+  * { box-sizing: border-box; }
+  body { margin: 0; min-height: 100vh; background: var(--bg); color: var(--ink);
+         font: 16px/1.5 "Nunito", ui-rounded, "SF Pro Rounded", system-ui, sans-serif; display: grid; place-items: center; }
+  .app { width: min(920px, 94vw); display: grid; grid-template-columns: 1fr 1fr; gap: 22px; padding: 28px 0; }
+  .card { background: var(--card); border: 2px solid var(--line); border-radius: 28px; padding: 24px; box-shadow: 0 10px 30px #e8d8c855; }
+  h1 { margin: 0; font-size: 28px; letter-spacing: -.01em; } h1 span { color: #ff8fab; }
+  .sub { color: var(--muted); margin: 2px 0 0; font-size: 14px; }
+  .stage { position: relative; height: 330px; display: grid; place-items: center; overflow: hidden; border-radius: 22px;
+           background: linear-gradient(#fff3e6, #ffe9dc); margin-top: 16px; transition: background .6s; }
+  .stage.sad { background: linear-gradient(#dfe9f1, #cfdde8); }
+  .stage.angry { background: linear-gradient(#ffe3df, #ffd0c8); }
+  .stage.calm { background: linear-gradient(#eef6e4, #e2efd6); }
+  #pet { width: 220px; height: 220px; transition: transform .3s; }
+  .happy #pet { animation: bounce .55s ease-in-out infinite alternate; }
+  .angry #pet { animation: shake .12s linear infinite alternate; }
+  .sad #pet { transform: translateY(14px) scaleY(.94); }
+  .calm #pet { animation: breathe 3s ease-in-out infinite; }
+  @keyframes bounce { to { transform: translateY(-26px) scaleY(1.04); } }
+  @keyframes shake { from { transform: translateX(-4px) rotate(-1deg); } to { transform: translateX(4px) rotate(1deg); } }
+  @keyframes breathe { 50% { transform: scale(1.03); } }
+  .fx { position: absolute; inset: 0; pointer-events: none; }
+  .heart, .drop, .steam, .z { position: absolute; font-size: 22px; animation: rise 2.2s ease-out forwards; }
+  .drop { animation: fall 1.1s linear forwards; font-size: 16px; }
+  .steam { animation: puff 1.3s ease-out forwards; }
+  @keyframes rise { from { transform: translateY(0) scale(.6); opacity: 1; } to { transform: translateY(-160px) scale(1.2); opacity: 0; } }
+  @keyframes fall { from { transform: translateY(0); opacity: .9; } to { transform: translateY(240px); opacity: 0; } }
+  @keyframes puff { from { transform: translateY(0) scale(.5); opacity: .9; } to { transform: translateY(-70px) scale(1.6); opacity: 0; } }
+  .cloud { position: absolute; top: 18px; font-size: 64px; opacity: 0; transition: opacity .5s; }
+  .sad .cloud { opacity: 1; }
+  .bubble { position: absolute; bottom: 16px; background: #fff; border: 2px solid var(--line); border-radius: 18px;
+            padding: 8px 14px; font-size: 15px; max-width: 86%; text-align: center; }
+  .row { display: flex; gap: 10px; margin-top: 16px; }
+  input { flex: 1; font: inherit; padding: 13px 16px; border-radius: 16px; border: 2px solid var(--line); outline: none; background: #fffdfb; color: var(--ink); }
+  input:focus { border-color: #ff8fab; }
+  button { font: inherit; font-weight: 700; border: 0; border-radius: 16px; padding: 0 20px; background: #ff8fab; color: white; cursor: pointer; }
+  button:active { transform: scale(.97); }
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+  .chips button { background: #fff3f6; color: #c9577a; font-weight: 600; font-size: 13px; padding: 6px 12px; border-radius: 999px; }
+  h2 { font-size: 13px; text-transform: uppercase; letter-spacing: .1em; color: var(--muted); margin: 0 0 12px; }
+  .bar { display: grid; grid-template-columns: 70px 1fr 48px; align-items: center; gap: 10px; margin: 9px 0; font-weight: 700; font-size: 14px; }
+  .track { height: 16px; background: #f8efe8; border-radius: 99px; overflow: hidden; }
+  .fill { height: 100%; border-radius: 99px; transition: width .5s cubic-bezier(.3,1.4,.5,1); }
+  .words { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; min-height: 30px; }
+  .w { padding: 3px 10px; border-radius: 99px; font-size: 13px; font-weight: 700; }
+  .stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-top: 18px; }
+  .stat { background: #fffaf5; border: 2px solid var(--line); border-radius: 16px; padding: 10px; text-align: center; }
+  .stat b { display: block; font-size: 22px; } .stat span { font-size: 12px; color: var(--muted); }
+  .muted { color: var(--muted); font-size: 13px; }
+  @media (max-width: 760px) { .app { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+<div class="app">
+  <section class="card">
+    <h1>Mochi <span>♡</span></h1>
+    <p class="sub">a tiny pet that can tell how you feel</p>
+    <div class="stage calm" id="stage">
+      <div class="cloud">🌧️</div>
+      <svg id="pet" viewBox="0 0 200 200"></svg>
+      <div class="fx" id="fx"></div>
+      <div class="bubble" id="bubble">hi! tell me how your day is going ✨</div>
+    </div>
+    <form class="row" id="form">
+      <input id="msg" placeholder="I passed my exam today!" autocomplete="off" />
+      <button>Tell</button>
+    </form>
+    <div class="chips" id="chips"></div>
+  </section>
+  <section class="card">
+    <h2>What Mochi senses</h2>
+    <div id="bars"></div>
+    <h2 style="margin-top:22px">Words Mochi noticed</h2>
+    <div class="words" id="words"><span class="muted">—</span></div>
+    <div class="stats">
+      <div class="stat"><b id="hearts">0</b><span>hearts earned</span></div>
+      <div class="stat"><b id="talks">0</b><span>chats</span></div>
+      <div class="stat"><b id="vocab">0</b><span>words Mochi knows</span></div>
+    </div>
+    <p class="muted" style="margin-top:16px">Mochi's brain is a Naive Bayes classifier trained in Python (<code>train.py</code>) and exported to <code>model.js</code>. It runs entirely in your browser — nothing you type leaves this page.</p>
+  </section>
+</div>
+<script src="model.js"></script>
+<script>
+const MOODS = MODEL.moods, COLORS = { happy: "#ffb703", sad: "#8ecae6", angry: "#ff6b6b", calm: "#a7c957" };
+const NEG = new Set(["not","no","never","dont","don't","isnt","isn't","wasnt","wasn't","cant","can't","didnt","didn't","aint"]);
+const STOP = new Set(["i","i'm","im","am","is","are","was","a","an","the","and","so","my","me","it","it's","to","at","all","of","in","on","for","with","just","really","today","now","right","feel","feeling","honestly","because","since","we","this","that","pretty","tbh","after","anymore","again"]);
+const REPLIES = {
+  happy: ["yay!! that makes me so happy 💛", "woohoo! happy dance time 🎉", "you're glowing today ✨"],
+  sad: ["oh no… sending you a big squishy hug 🫂", "it's okay to feel down. i'm here 🌧️", "want a cozy blanket? 🧸"],
+  angry: ["grr! that sounds so frustrating 😤", "deep breaths… in… and out 💨", "want me to bite it? 😠"],
+  calm: ["mm, nice and peaceful 🍵", "cozy vibes. i like it 🌿", "just chilling together ☁️"],
+};
+const $ = (s) => document.querySelector(s);
+let hearts = 0, talks = 0;
+
+function tokenize(text) {
+  const out = []; let neg = false;
+  for (const tok of text.toLowerCase().match(/[a-z']+|[.!?,;]/g) || []) {
+    if (".!?,;".includes(tok)) { neg = false; continue; }
+    if (NEG.has(tok) || tok.endsWith("n't")) { neg = true; continue; }
+    if (STOP.has(tok)) continue;
+    out.push(neg ? "NOT_" + tok : tok);
+  }
+  return out;
+}
+function classify(text) {
+  const toks = tokenize(text).filter((w) => MODEL.words[w]);
+  if (!toks.length) return { probs: { happy: 0, sad: 0, angry: 0, calm: 1 }, toks };
+  const logp = MOODS.map((m, i) => MODEL.prior[m] + toks.reduce((s, w) => s + MODEL.words[w][i], 0));
+  const mx = Math.max(...logp), ex = logp.map((v) => Math.exp(v - mx)), z = ex.reduce((a, b) => a + b);
+  return { probs: Object.fromEntries(MOODS.map((m, i) => [m, ex[i] / z])), toks };
+}
+function face(mood) {
+  const eyes = {
+    happy: `<path d="M68 92 q10 -12 20 0" stroke="#3d3044" stroke-width="5" fill="none" stroke-linecap="round"/><path d="M112 92 q10 -12 20 0" stroke="#3d3044" stroke-width="5" fill="none" stroke-linecap="round"/>`,
+    sad: `<circle cx="78" cy="94" r="7" fill="#3d3044"/><circle cx="122" cy="94" r="7" fill="#3d3044"/><path d="M66 80 l20 6 M134 80 l-20 6" stroke="#3d3044" stroke-width="4" stroke-linecap="round"/><path d="M80 104 q-3 9 0 12 q3 -3 0 -12" fill="#8ecae6"/>`,
+    angry: `<circle cx="78" cy="96" r="7" fill="#3d3044"/><circle cx="122" cy="96" r="7" fill="#3d3044"/><path d="M64 80 l24 10 M136 80 l-24 10" stroke="#3d3044" stroke-width="5" stroke-linecap="round"/>`,
+    calm: `<path d="M68 94 q10 7 20 0" stroke="#3d3044" stroke-width="5" fill="none" stroke-linecap="round"/><path d="M112 94 q10 7 20 0" stroke="#3d3044" stroke-width="5" fill="none" stroke-linecap="round"/>`,
+  }[mood];
+  const mouth = {
+    happy: `<path d="M86 112 q14 18 28 0 z" fill="#c9577a"/>`,
+    sad: `<path d="M88 124 q12 -10 24 0" stroke="#3d3044" stroke-width="4.5" fill="none" stroke-linecap="round"/>`,
+    angry: `<path d="M86 122 l28 0" stroke="#3d3044" stroke-width="5" stroke-linecap="round"/>`,
+    calm: `<path d="M92 114 q8 6 16 0" stroke="#3d3044" stroke-width="4.5" fill="none" stroke-linecap="round"/>`,
+  }[mood];
+  const tint = { happy: "#ffd6e0", sad: "#dbe7f5", angry: "#ffc9c2", calm: "#e4f2d7" }[mood];
+  $("#pet").innerHTML = `
+    <ellipse cx="100" cy="186" rx="62" ry="9" fill="#00000012"/>
+    <path d="M100 30 C150 30 178 70 178 120 C178 165 145 180 100 180 C55 180 22 165 22 120 C22 70 50 30 100 30 Z" fill="${tint}" stroke="#3d3044" stroke-width="4"/>
+    <path d="M70 40 q-8 -16 4 -22 q6 10 -4 22" fill="#a7c957" stroke="#3d3044" stroke-width="3"/>
+    <ellipse cx="62" cy="114" rx="12" ry="7" fill="#ff8fab" opacity="${mood === "happy" ? 0.7 : 0.35}"/>
+    <ellipse cx="138" cy="114" rx="12" ry="7" fill="#ff8fab" opacity="${mood === "happy" ? 0.7 : 0.35}"/>
+    ${eyes}${mouth}`;
+}
+function effects(mood) {
+  const fx = $("#fx"); fx.innerHTML = "";
+  const n = { happy: 9, sad: 14, angry: 6, calm: 3 }[mood];
+  for (let i = 0; i < n; i++) {
+    const el = document.createElement("span");
+    el.className = { happy: "heart", sad: "drop", angry: "steam", calm: "z" }[mood];
+    el.textContent = { happy: ["💖", "💛", "✨", "💕"][i % 4], sad: "💧", angry: "💨", calm: ["🍃", "☁️", "🌿"][i % 3] }[mood];
+    const pos = mood === "sad" ? { left: 30 + Math.random() * 40 + "%", top: "22%" }
+      : mood === "angry" ? { left: (i % 2 ? 66 : 26) + "%", top: "30%" }
+      : { left: 20 + Math.random() * 60 + "%", top: 55 + Math.random() * 15 + "%" };
+    Object.assign(el.style, pos, { animationDelay: Math.random() * (mood === "sad" ? 1.2 : 0.6) + "s" });
+    fx.appendChild(el);
+  }
+}
+function render(text) {
+  const { probs, toks } = classify(text);
+  const mood = MOODS.reduce((a, b) => (probs[a] >= probs[b] ? a : b));
+  $("#stage").className = "stage " + mood;
+  face(mood); effects(mood);
+  const r = REPLIES[mood]; $("#bubble").textContent = r[Math.floor(Math.random() * r.length)];
+  $("#bars").innerHTML = MOODS.map((m) => `<div class="bar"><span style="color:${COLORS[m]}">${m}</span>
+    <div class="track"><div class="fill" style="width:${probs[m] * 100}%;background:${COLORS[m]}"></div></div>
+    <span>${Math.round(probs[m] * 100)}%</span></div>`).join("");
+  $("#words").innerHTML = toks.length ? toks.map((w) => {
+    const ll = MODEL.words[w], best = MOODS[ll.indexOf(Math.max(...ll))];
+    return `<span class="w" style="background:${COLORS[best]}33;color:#3d3044">${w.replace("NOT_", "not ")}</span>`;
+  }).join("") : `<span class="muted">no mood words I know — feeling calm</span>`;
+  if (mood === "happy") hearts += 1;
+  talks += 1;
+  $("#hearts").textContent = hearts; $("#talks").textContent = talks;
+}
+$("#form").onsubmit = (e) => { e.preventDefault(); const v = $("#msg").value.trim(); if (v) { render(v); $("#msg").value = ""; } };
+const EX = ["I passed my exam today!", "I miss my family so much", "the build broke again, I'm so annoyed", "just made some tea", "I am not sad anymore"];
+$("#chips").innerHTML = EX.map((t) => `<button type="button">${t}</button>`).join("");
+$("#chips").querySelectorAll("button").forEach((b) => (b.onclick = () => render(b.textContent)));
+$("#vocab").textContent = Object.keys(MODEL.words).length;
+face("calm");
+$("#bars").innerHTML = MOODS.map((m) => `<div class="bar"><span style="color:${COLORS[m]}">${m}</span><div class="track"><div class="fill" style="width:${m === "calm" ? 100 : 0}%;background:${COLORS[m]}"></div></div><span>${m === "calm" ? 100 : 0}%</span></div>`).join("");
+</script>
+</body>
+</html>

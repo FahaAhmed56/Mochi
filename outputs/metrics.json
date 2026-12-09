@@ -1,0 +1,79 @@
+{
+  "train": 362,
+  "test": 112,
+  "alpha": 1,
+  "test_accuracy": 1.0,
+  "test_accuracy_without_negation": 0.7767857142857143,
+  "negated_test_sentences": {
+    "with_negation_handling": 36,
+    "without": 11,
+    "of": 36
+  },
+  "vocab": 156,
+  "wild_accuracy": 0.5416666666666666,
+  "wild_errors": [
+    {
+      "text": "my sister had her baby, i'm an aunt!",
+      "true": "happy",
+      "predicted": "calm"
+    },
+    {
+      "text": "we're going to the beach this weekend yay",
+      "true": "happy",
+      "predicted": "calm"
+    },
+    {
+      "text": "the client loved my design",
+      "true": "happy",
+      "predicted": "calm"
+    },
+    {
+      "text": "my grandfather passed away last week",
+      "true": "sad",
+      "predicted": "happy"
+    },
+    {
+      "text": "i didn't get into the university",
+      "true": "sad",
+      "predicted": "calm"
+    },
+    {
+      "text": "i cried during the movie and still feel low",
+      "true": "sad",
+      "predicted": "calm"
+    },
+    {
+      "text": "my manager blamed me for his mistake",
+      "true": "angry",
+      "predicted": "calm"
+    },
+    {
+      "text": "the delivery guy threw my parcel",
+      "true": "angry",
+      "predicted": "calm"
+    },
+    {
+      "text": "why is the server down AGAIN",
+      "true": "angry",
+      "predicted": "sad"
+    },
+    {
+      "text": "my neighbour plays loud music at 3am",
+      "true": "angry",
+      "predicted": "calm"
+    },
+    {
+      "text": "stop interrupting me",
+      "true": "angry",
+      "predicted": "calm"
+    }
+  ],
+  "learning_curve": {
+    "10": 0.3738839285714286,
+    "25": 0.5424107142857142,
+    "50": 0.6986607142857143,
+    "100": 0.8649553571428572,
+    "200": 0.9654017857142858,
+    "362": 1.0
+  }
+}
